@@ -42,13 +42,22 @@ void CFontSize::SetValue(GCString& NewVal)
 	}
 	else
 	{
-		Value = atof(NewVal);
+		//both signs of a fraction, whatever the locale is
+		const char* s = NewVal;
+		Value = atoi(s);
+		while( *s && *s != '.' && *s != ',' ) s++;
+		if( *s )
+			for( double unit = 0.1; *++s >= '0' && *s <= '9'; unit /= 10 )
+				Value += (*s - '0') * unit;
 	}
 }
 
 GCString CFontSize::BeautyString()
 {
-	return GCString(Value);
+	//a comma in every locale, as in the trees written on a Russian Windows
+	GCString s(Value);
+	s.Replace('.', ',');
+	return s;
 }
 
 GCString CFontSize::MMSString()
