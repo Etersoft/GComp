@@ -20,12 +20,14 @@ void CMMSFilter::Init(char* str)
 		Filter = SplitPath(Str);
 	}
 	Level = 0;
+	Found = false;
 }
 
 CMMSFilter::CMMSFilter()
 {
 	Filter = NULL;
 	Level = 0;
+	Found = false;
 }
 
 CMMSFilter::~CMMSFilter()
@@ -40,15 +42,17 @@ bool CMMSFilter::Test(CMMSObject* Object, CNameTableRecord* Record)
 
 	CString FilterString = Filter->GetAt(Level);
 
-	if( FilterString.IsEmpty() || FilterString == '*' ) return true;
-	if( Object != NULL && FilterString.CollateNoCase(Object->sID) == 0 ) return true;
-	if( Record != NULL && (
+	bool Last = Filter->GetSize() == Level + 1;
+	bool Passed = FilterString.IsEmpty() || FilterString == '*' ||
+		(Object != NULL && FilterString.CollateNoCase(Object->sID) == 0) ||
+		(Record != NULL && (
 			FilterString.CollateNoCase(Record->Type1C) == 0 ||
 			FilterString.CollateNoCase(Record->sID) == 0 ||
 			FilterString.CollateNoCase(Record->Dir) == 0 ||
-			FilterString.CollateNoCase(Record->FileName) == 0) ) return true;
+			FilterString.CollateNoCase(Record->FileName) == 0));
+	if( Passed && Last ) Found = true;
 
-	return false;
+	return Passed;
 }
 
 bool CMMSFilter::Test(const GCString& Name)
@@ -57,7 +61,10 @@ bool CMMSFilter::Test(const GCString& Name)
 	if( Filter->GetSize() <= Level ) return true;
 
 	if( Name == Filter->GetAt(Level) )
+	{
+		if( Filter->GetSize() == Level + 1 ) Found = true;
 		return true;
+	}
 	else
 		return false;
 }

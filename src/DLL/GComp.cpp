@@ -347,6 +347,12 @@ BOOL GComp_Decompile(CGCompParameters* Parameters)
 		if( TaskParameters.ExportERT && TaskParameters.CompoundType != external_report )
 			ExportERTs(*MainMetadataStream, csDirectoryName, Storage, TypedTextStorage);
 
+		if( MMS_Filter.NothingFound() )
+		{
+			Msg(0, "ERR: Нет объекта '%s'", TaskParameters.MetadataPath);
+			throw NULL;
+		}
+
 		if( MMS_Filter.IsEmpty() )
 			Storage.PruneDirectory(csDirectoryName, TaskParameters.NoEmptyFolders);
 		SaveLfFiles(csDirectoryName);
@@ -468,6 +474,11 @@ BOOL GComp_Compile(CGCompParameters* Parameters)
 		if( TaskParameters.CompoundType != external_report )
 			TypedTextStorage.Create(GCString("TypedText"));
 		MainMetadataStream->Compile(Storage, TypedTextStorage, csDirectoryName);
+		if( MMS_Filter.NothingFound() )
+		{
+			Msg(0, "ERR: Нет объекта '%s'", TaskParameters.MetadataPath);
+			throw NULL;
+		}
 
 		CStorage::ReleaseZLibEngine();
 		SendInfoMessage(InfoMsg_Stop, 0);

@@ -10,6 +10,7 @@ class CMMSFilter
 private:
 	CStringArray* Filter;
 	int Level;
+	bool Found; //an object or a file of the last level passed
 
 public:
 	void Init(char* Str);
@@ -22,6 +23,8 @@ public:
 	int Up()   {return --Level;};
 	bool Test(CMMSObject* Object, CNameTableRecord* Record);
 	bool Test(const GCString& Name);
+	//the filter names something that is not there
+	bool NothingFound() {return !IsEmpty() && !Found;};
 };
 
 #endif
