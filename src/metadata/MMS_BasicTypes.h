@@ -5,7 +5,7 @@
 #include "Declarations.h"
 #include "Strings.h"
 
-#define VAR_OFFSET(OBJ, VAR) ((int)(&(OBJ->VAR)) - (int)OBJ)
+#define VAR_OFFSET(OBJ, VAR) ((int)((char*)(&(OBJ->VAR)) - (char*)OBJ))
 
 class CObjectProperty;
 class CPropertySet;

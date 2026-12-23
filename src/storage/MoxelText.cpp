@@ -51,7 +51,7 @@ public:
 		return (unsigned long)b[0] | ((unsigned long)b[1] << 8) |
 			((unsigned long)b[2] << 16) | ((unsigned long)b[3] << 24);
 	}
-	long I32() { return (long)U32(); }
+	int I32() { return (int)U32(); }
 	unsigned long Count()
 	{
 		unsigned long c = U16();
@@ -689,9 +689,9 @@ public:
 			CFormat f;
 			Ext(f);
 			const unsigned char* g = R.Take(40);
-			long v[10];
+			int v[10];
 			for( int k = 0; k < 10; k++ )
-				v[k] = (long)(g[k*4] | (g[k*4+1] << 8) | ((unsigned long)g[k*4+2] << 16) | ((unsigned long)g[k*4+3] << 24));
+				v[k] = (int)(g[k*4] | (g[k*4+1] << 8) | ((unsigned long)g[k*4+2] << 16) | ((unsigned long)g[k*4+3] << 24));
 			static const char* kinds[] = {"", "Линия", "Прямоугольник", "Текст", "OLE", "Рисунок"};
 			GCString kind;
 			if( v[0] >= 1 && v[0] <= 5 ) kind = kinds[v[0]];

@@ -40,7 +40,7 @@ void CMMSAttributes::AssembleMetadata(GCString& Dir)
 	if( DirectoryExist(DirName) )
 	{
 		struct _finddata_t find_data;
-		long hFind;
+		intptr_t hFind;
 		GCString SubDir;
 
 		hFind = _findfirst(DirName+"\\*", &find_data);

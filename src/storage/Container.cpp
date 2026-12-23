@@ -207,7 +207,7 @@ GCString& CContainer::Create(CStorage& Storage, bool Recursive, CContainerType T
 	char* ElemName;
 	IEnumSTATSTG *ppenum;
 	STATSTG stat;
-	unsigned long uCount;
+	ULONG uCount;
 	GCString StorageName;
 
 	Content = "{\"Container.Contents\"";

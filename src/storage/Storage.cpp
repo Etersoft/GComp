@@ -499,7 +499,7 @@ bool CStorage::CopyToFile(FILE* File, unsigned long bytes_to_copy)
 	if( File == NULL ) return false;
 
 	BYTE buff[BUFFER_SIZE];
-	unsigned long BytesToRead = BUFFER_SIZE, BytesRead = 0;
+	DWORD BytesToRead = BUFFER_SIZE, BytesRead = 0;
 	DWORD BytesWritten = 0;
 
 	if( bytes_to_copy <= 0 ) Rewind();
@@ -635,7 +635,7 @@ bool CStorage::Extract(GCString& DestDir, bool WithContainerContents)
 {
 	IEnumSTATSTG *ppenum;
 	STATSTG stat;
-	unsigned long uCount;
+	ULONG uCount;
 	GCString StreamName, FileName, cc("Container.Contents");
 
 	CreateDirectory(DestDir);
@@ -890,7 +890,7 @@ bool CStorage::StorageFromDir(const GCString& StorageName, const GCString& SrcDi
 {
 	GCString FileName;
 	struct _finddata_t find_data;
-	long hFind;
+	intptr_t hFind;
 
 	if( !DirectoryExist(SrcDir) ) return false;
 
@@ -1193,7 +1193,7 @@ bool CStorage::ObjectExtracted(void* object)
 void CStorage::RemoveDirectory(GCString& Path)
 {
 	struct _finddata_t find_data;
-	long hFind;
+	intptr_t hFind;
 	GCString Pattern(Path);
 	GCString FileName;
 	
@@ -1230,7 +1230,7 @@ void CStorage::RemoveDirectory(GCString& Path)
 int CStorage::PruneDirectory(GCString& Path, bool NoEmptyFolders)
 {
 	struct _finddata_t find_data;
-	long hFind;
+	intptr_t hFind;
 	GCString Pattern(Path);
 	GCString FileName;
 	void *ptr;
