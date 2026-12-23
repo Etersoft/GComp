@@ -166,7 +166,7 @@ bool IsIgnoredFile(LPCSTR FileName)
 bool FilesExist(LPCSTR Mask)
 {
 	struct _finddata_t find_data;
-	long hFind;
+	intptr_t hFind;
 	bool found = false;
 
 	hFind = _findfirst(Mask, &find_data);

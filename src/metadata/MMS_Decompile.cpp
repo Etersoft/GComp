@@ -604,7 +604,9 @@ void CMMS::CheckObjNameCache()
 	}
 	for( i = 0; i < sz; i++ )
 	{
-		if( ObjNameCache[i].ID == 0 )
+		//1C itself writes the list form of the operation of an external report
+		//with the ID 0
+		if( ObjNameCache[i].ID == 0 && TaskParameters.CompoundType != external_report )
 		{
 			Msg(0, "ERR: Нулевой числовой идентификатор для %s", (LPCSTR)ObjNameCache[i].Name);
 			error = true;
