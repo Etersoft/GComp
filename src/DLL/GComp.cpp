@@ -25,6 +25,9 @@ int TotalObjectsProcessed = 0;
 static char Version[32] = "";
 LPCSTR GComp_GetVersion()
 {
+#ifdef GCOMP_VERSION //built into another program: no resource of its own
+	return GCOMP_VERSION;
+#else
 	GCString FileVersion;
 	HINSTANCE hGcomp = GetModuleHandle("gcomp.dll");
 	char fname[MAX_PATH];
@@ -51,6 +54,7 @@ LPCSTR GComp_GetVersion()
 	FileVersion.Replace(',', '.');
 	sprintf(Version, "%s", (LPCSTR)FileVersion);
 	return Version;
+#endif
 }
 
 
@@ -142,6 +146,10 @@ void GComp_ReadSettings(CGCompParameters* Parameters)
 		return;
 	if( strlen(Parameters->DirectoryName) == 0 )
 		return;
+
+	//reading a file looks at the directory of the task; that of the last one
+	//may be gone
+	TaskParameters.DirectoryName = Parameters->DirectoryName;
 
 	GCString ini_name;
 	ini_name.Format("%s\\gcomp.ini", Parameters->DirectoryName);
@@ -372,6 +380,7 @@ BOOL GComp_Decompile(CGCompParameters* Parameters)
 	catch(...)
 	{
 		if( MainMetadataStream != NULL ) delete MainMetadataStream;
+		MainMetadataStream = NULL;
 		pPassedParameters = NULL;
 		return FALSE;
 	}
@@ -379,6 +388,7 @@ BOOL GComp_Decompile(CGCompParameters* Parameters)
 
 	pPassedParameters = NULL;
 	delete MainMetadataStream;
+	MainMetadataStream = NULL;
 	return TRUE;
 }
 

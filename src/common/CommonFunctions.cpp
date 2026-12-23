@@ -217,6 +217,13 @@ void SystemErrorMessage()
 	LocalFree(ErrMsg);
 }
 
+static TGComp_MessageHandler MessageHandler = NULL;
+
+void GComp_SetMessageHandler(TGComp_MessageHandler Handler)
+{
+	MessageHandler = Handler;
+}
+
 void Msg(int MinimalVerbosityLevel, const char *msg, ...)
 {
 	if( MinimalVerbosityLevel <= TaskParameters.Verbose )
@@ -227,6 +234,11 @@ void Msg(int MinimalVerbosityLevel, const char *msg, ...)
 		ConvertedMsg.FormatV(msg, ap);
 		va_end(ap);
 
+		if( MessageHandler != NULL )
+		{
+			MessageHandler(ConvertedMsg);
+			return;
+		}
 
 		switch( TaskParameters.LogType )
 		{

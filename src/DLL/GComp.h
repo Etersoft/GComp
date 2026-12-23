@@ -144,6 +144,11 @@ struct CGCompParameters
 extern "C" {
 	GCOMPDLL_API const char* GComp_GetVersion();
 
+	//The messages go to Handler (CP1251, without the end of the line) in
+	//place of LogType; NULL - to LogType again
+	typedef void (*TGComp_MessageHandler)(LPCSTR Message);
+	GCOMPDLL_API void GComp_SetMessageHandler(TGComp_MessageHandler Handler);
+
 	//Заполняет структуру CGCompParameters значениями по умолчанию
 	GCOMPDLL_API void GComp_SetDefaults(CGCompParameters* Parameters);
 	//Пытается считать настройки из файла. Эту функцию следует вызывать 

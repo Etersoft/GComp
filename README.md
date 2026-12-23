@@ -413,7 +413,8 @@ build has two quirks under Wine:
 The MFC classes come from the bundled `mfc-compat/`, a free replacement
 for the non-GUI core of MFC 4.2 (LGPL-2.1, see its README). The sources
 still compile with MSVC (`src/gcomp.dsw`). `PORTING.md` lists the
-dependencies and the plan for a native Linux build. The Delphi GUIs of
+dependencies. On Linux without Wine the same sources work inside 1E 7.7:
+`1e77 config dump` and `1e77 config load`. The Delphi GUIs of
 GComp 2 (`vgcomp`, `gcomp_vis`) are removed: GComp 3 is used from the
 command line.
 
