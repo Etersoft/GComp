@@ -20,6 +20,12 @@ void DumbCreateDirectory(char *dir);
 //Our CreateDirectory will create all parent dirs, if they not exist
 void CreateDirectory(const GCString& DirName);
 
+//The names of a dump come from the file being read. SetTargetDirectory()
+//gives the directory of the dump (NULL - none); CheckTargetName() refuses
+//("throw NULL") a name below it that leads out of it
+void SetTargetDirectory(LPCSTR DirName);
+void CheckTargetName(LPCSTR FileName);
+
 CStringArray* SplitPath(const GCString& Path);
 
 void CopyFile(FILE* dest, FILE* src);

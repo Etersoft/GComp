@@ -54,6 +54,38 @@ bool DirectoryExist(LPCSTR DirName)
 	return false;
 }
 
+static GCString TargetDirectory;
+
+void SetTargetDirectory(LPCSTR DirName)
+{
+	TargetDirectory = DirName == NULL ? "" : DirName;
+}
+
+void CheckTargetName(LPCSTR FileName)
+{
+	int len = TargetDirectory.GetLength();
+	if( len == 0 || strncmp(FileName, TargetDirectory, len) != 0 ) return;
+
+	//a part of dots and spaces only is "..", Windows drops the rest
+	const char *p = FileName + len;
+	while( *p != '\0' )
+	{
+		int dots = 0;
+		bool only_dots = true;
+		for( ; *p != '\0' && *p != '\\' && *p != '/'; p++ )
+		{
+			if( *p == '.' ) dots++;
+			else if( *p != ' ' ) only_dots = false;
+		}
+		if( only_dots && dots > 1 )
+		{
+			Msg(0, "ERR: The name '%s' leads out of the directory '%s'", FileName, (LPCSTR)TargetDirectory);
+			throw NULL;
+		}
+		if( *p != '\0' ) p++;
+	}
+}
+
 void DumbCreateDirectory(char *dir, bool IsUNCPath)
 {
 	if( *dir == '\0' ) return;
@@ -74,6 +106,12 @@ void CreateDirectory(const GCString&  DirName)
 	int level = 0;
 	bool IsUNCPath = false;
 
+	CheckTargetName(DirName);
+	if( DirName.GetLength() >= sizeof(dir) )
+	{
+		Msg(0, "ERR: The name of the directory '%s' is too long", (LPCSTR)DirName);
+		throw NULL;
+	}
 	strcpy(dir, DirName);
 	pointer = dir;
 	if( dir[0] == '\\' && dir[1] == '\\' ) IsUNCPath = true;

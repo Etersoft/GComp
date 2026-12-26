@@ -1180,6 +1180,7 @@ void CStorage::ParseStream(CMMSObject* Object, const GCString& StreamName, bool 
 
 void CStorage::AddToExtractedList(GCString& FullFName, void* object)
 {
+	CheckTargetName(FullFName);
 	ExtractedFiles->SetAt((LPCSTR)FullFName, object);
 	if( object != NULL ) ExtractedObjects->SetAt(object, NULL);
 }

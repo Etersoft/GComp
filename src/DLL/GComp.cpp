@@ -341,7 +341,9 @@ BOOL GComp_Decompile(CGCompParameters* Parameters)
 			Storage.Close();
 		}
 
+		SetTargetDirectory(NULL);
 		CreateDirectory(csDirectoryName); //create directory for decompyle to
+		SetTargetDirectory(csDirectoryName);
 
 		if( TaskParameters.SaveVersion )
 		{
@@ -364,6 +366,7 @@ BOOL GComp_Decompile(CGCompParameters* Parameters)
 		if( MMS_Filter.IsEmpty() )
 			Storage.PruneDirectory(csDirectoryName, TaskParameters.NoEmptyFolders);
 		SaveLfFiles(csDirectoryName);
+		SetTargetDirectory(NULL);
 
 		CStorage::ReleaseZLibEngine();
 		SendInfoMessage(InfoMsg_Stop, 0);
@@ -410,6 +413,7 @@ void MakeCopyOfMMS(FILE* mmsFile)
 
 BOOL GComp_Compile(CGCompParameters* Parameters)
 {
+	SetTargetDirectory(NULL);
 	pPassedParameters = Parameters;
 	pPassedParameters->CancelWork = false;
 	TotalObjectsProcessed = 0;
