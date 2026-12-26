@@ -52,14 +52,6 @@ CObjectProperty CMMSCalcJournal::Props[] = {
 };
 CPropertySet CMMSCalcJournal::PropSet(Props, DefVal);
 
-static CStoredSet::TSetPair CalcJournal_Period[] = {
-	{0, "День"},
-	{1, "Неделя"},
-	{2, "Месяц"},
-	{3, "Квартал"},
-	{4, "Год"},
-	{0, NULL}
-};
 static CStoredSet::TSetPair CalcJournal_WriteOn[] = {
 	{0, "На конец расчётного периода"},
 	{1, "На начало расчётного периода"},
@@ -71,7 +63,7 @@ CMMSCalcJournal::CMMSCalcJournal()
 	MMS_Type = MMS_CalcJournal;
 	ToDestroyChildren = false;
 
-	Period.SetTable(CalcJournal_Period);
+	Period = 0;
 	WriteOn.SetTable(CalcJournal_WriteOn);
 }
 
