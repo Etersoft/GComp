@@ -214,9 +214,9 @@ void CMMSObject::BuildObjNameCache(CObjNameCache& Cache, const GCString& NamePre
 				//Если в кэше найдётся нужная запись, то возьмём ID объекта из кэша. А если не найдётся, 
 				//то поместим в кэш запись с нулевым ID, и при проверке выдадим ругательство.
 				TObjNameCacheRecord* cache_entry = 
-					(TObjNameCacheRecord*) bsearch(&new_entry, Cache.GetData(), 
+					(TObjNameCacheRecord*) (Cache.GetSize() == 0 ? NULL : bsearch(&new_entry, Cache.GetData(), 
 					Cache.GetSize(), sizeof(TObjNameCacheRecord),
-					ObjNameCache_compare_str);
+					ObjNameCache_compare_str));
 				if( cache_entry != NULL )
 				{
 					obj->ID = cache_entry->ID;

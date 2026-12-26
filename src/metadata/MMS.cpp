@@ -333,9 +333,9 @@ CMMSObject* CMMS::AddChild(CMMSObject* Child)
 bool CMMS::ObjectExist(int ID)
 {
 	TObjNameCacheRecord* cache_entry = 
-		(TObjNameCacheRecord*) bsearch(&ID, ObjNameCache.GetData(), 
+		(TObjNameCacheRecord*) (ObjNameCache.GetSize() == 0 ? NULL : bsearch(&ID, ObjNameCache.GetData(), 
 		ObjNameCache.GetSize(), sizeof(TObjNameCacheRecord),
-		ObjNameCache_compare_id);
+		ObjNameCache_compare_id));
 	return cache_entry != NULL;
 }
 
@@ -344,9 +344,9 @@ GCString& CMMS::ObjectIDtoName(int ID)
 	if( ID == 0 ) return EmptyObjectName;
 
 	TObjNameCacheRecord* cache_entry = 
-		(TObjNameCacheRecord*) bsearch(&ID, ObjNameCache.GetData(), 
+		(TObjNameCacheRecord*) (ObjNameCache.GetSize() == 0 ? NULL : bsearch(&ID, ObjNameCache.GetData(), 
 		ObjNameCache.GetSize(), sizeof(TObjNameCacheRecord),
-		ObjNameCache_compare_id);
+		ObjNameCache_compare_id));
 	if( cache_entry != NULL )
 		return cache_entry->Name;
 	else
@@ -365,9 +365,9 @@ int CMMS::ObjectNameToID(GCString& Name)
 	record.Name = Name;
 
 	TObjNameCacheRecord* cache_entry = 
-		(TObjNameCacheRecord*) bsearch(&record, ObjNameCache.GetData(), 
+		(TObjNameCacheRecord*) (ObjNameCache.GetSize() == 0 ? NULL : bsearch(&record, ObjNameCache.GetData(), 
 		ObjNameCache.GetSize(), sizeof(TObjNameCacheRecord),
-		ObjNameCache_compare_str);
+		ObjNameCache_compare_str));
 	if( cache_entry != NULL )
 		return cache_entry->ID;
 	else
