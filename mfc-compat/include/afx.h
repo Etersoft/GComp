@@ -404,13 +404,14 @@ protected:
     static bool IsEmptyData(const CStringData *d) { return d == EmptyData() || d->nRefs < 0; }
     static void FreeData(CStringData *d) { if (!IsEmptyData(d)) free(d); }
     void Release() { FreeData(GetData()); }
-    void AllocBuffer(int nLen)
+    /* nMore: room for what is added next */
+    void AllocBuffer(int nLen, int nMore = 0)
     {
         if (nLen == 0) { Init(); return; }
         /* MFC 4.2 release builds allocate strings up to 512 characters from
            fixed 64/128/256/512 blocks and report that size in nAllocLength.
            Programs may silently rely on the slack, so keep the same sizes. */
-        int nAlloc = nLen <= 64 ? 64 : nLen <= 128 ? 128 : nLen <= 256 ? 256 : nLen <= 512 ? 512 : nLen;
+        int nAlloc = nLen <= 64 ? 64 : nLen <= 128 ? 128 : nLen <= 256 ? 256 : nLen <= 512 ? 512 : nLen + nMore;
         CStringData *d = (CStringData *)malloc(sizeof(CStringData) + nAlloc + 1);
         if (!d) AfxThrowMemoryException();
         d->nRefs = 1;
@@ -454,7 +455,12 @@ protected:
         if (IsEmptyData(d) || d->nDataLength + n > d->nAllocLength) {
             CStringData *old = d;
             CString tmp;
-            tmp.ConcatCopy(old->nDataLength, m_pchData, n, src);
+            /* a long text is put together of many short pieces: the room
+               grows by a half, not by each piece (MFC copies it each time) */
+            int nOld = old->nDataLength, nLen = nOld + n;
+            tmp.AllocBuffer(nLen, nLen < 0x40000000 ? nLen / 2 : 0);
+            memcpy(tmp.m_pchData, m_pchData, nOld);
+            memcpy(tmp.m_pchData + nOld, src, n);
             LPTSTR swap = m_pchData; m_pchData = tmp.m_pchData; tmp.m_pchData = swap;
         } else {
             memcpy(m_pchData + d->nDataLength, src, n);

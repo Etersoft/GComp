@@ -239,7 +239,9 @@ void CWindowStyle::SetValue(GCString& NewValue)
 		GCString Name = Rest.SpanExcluding(", \t");
 		if( Name.IsEmpty() )
 		{
-			Rest.Delete(0, Rest.SpanIncluding(", \t").GetLength());
+			int len = Rest.SpanIncluding(", \t").GetLength();
+			if( len == 0 ) break; //a zero byte
+			Rest.Delete(0, len);
 			continue;
 		}
 		Rest.Delete(0, Name.GetLength());

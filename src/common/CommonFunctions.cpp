@@ -54,6 +54,21 @@ bool DirectoryExist(LPCSTR DirName)
 	return false;
 }
 
+GCString NarrowName(const wchar_t* Name)
+{
+	GCString Result;
+	int size = WideCharToMultiByte(CP_ACP, 0, Name, -1, NULL, 0, NULL, NULL);
+	if( size > 0 )
+	{
+		char* buf = new char[size];
+		buf[0] = '\0';
+		WideCharToMultiByte(CP_ACP, 0, Name, -1, buf, size, NULL, NULL);
+		Result = buf;
+		delete[] buf;
+	}
+	return Result;
+}
+
 static GCString TargetDirectory;
 
 void SetTargetDirectory(LPCSTR DirName)

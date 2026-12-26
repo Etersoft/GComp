@@ -686,6 +686,7 @@ private:
 	const char* s;
 	int pos;
 	int len;
+	int LineAt, Line; //the last answer of LineOf(): it goes on from there
 	LPCSTR FileName;
 
 	void Error(const char* What, int at = -1);
@@ -726,16 +727,23 @@ CYamlParser::CYamlParser(const GCString& Text, LPCSTR fname)
 	s = Src;
 	len = Src.GetLength();
 	pos = 0;
+	LineAt = 0;
+	Line = 1;
 	for( int i = 0; i < len; i++ )
 		if( s[i] == '\0' ) Error("символ с кодом 0", i);
 }
 
 int CYamlParser::LineOf(int at)
 {
-	int line = 1;
-	for( int i = 0; i < at && i < len; i++ )
-		if( s[i] == '\n' ) line++;
-	return line;
+	if( at > len ) at = len;
+	if( at < LineAt )
+	{
+		LineAt = 0;
+		Line = 1;
+	}
+	for( ; LineAt < at; LineAt++ )
+		if( s[LineAt] == '\n' ) Line++;
+	return Line;
 }
 
 void CYamlParser::Error(const char* What, int at)

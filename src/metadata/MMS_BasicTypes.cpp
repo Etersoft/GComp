@@ -562,24 +562,22 @@ void CStoredBitSet::SetValue(GCString& NewValue)
 	else
 	{
 		Value = 0;
-		while( !NewValue.IsEmpty() )
+		const char *p = NewValue;
+		for( ;; )
 		{
-			GCString Name = NewValue.SpanExcluding(", \t");
-			if( !Name.IsEmpty() )
+			p += strspn(p, ", \t");
+			int len = strcspn(p, ", \t");
+			if( len == 0 ) break;
+
+			GCString Name(p, len);
+			int bit = BitByName(Name);
+			if( bit < 0 )
 			{
-				int bit = BitByName(Name);
-				if( bit < 0 )
-				{
-					Msg(0, "ERR: Неизвестный флаг '%s'", (LPCSTR)Name);
-					throw NULL;
-				}
-				Value |= 1 << bit;
+				Msg(0, "ERR: Неизвестный флаг '%s'", (LPCSTR)Name);
+				throw NULL;
 			}
-			else
-			{
-				Name = NewValue.SpanIncluding(", \t");
-			}
-			NewValue.Delete(0, Name.GetLength());
+			Value |= 1 << bit;
+			p += len;
 		}
 	}
 }

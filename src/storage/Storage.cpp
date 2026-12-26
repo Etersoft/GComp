@@ -594,7 +594,7 @@ bool CStorage::CopyToFile(GCString& FileName, bool OnlyRestOfSream)
 	}
 	SetIOPre(MsgPrefix, FileName);
 	File = fopen(FileName, "wb");
-	if( !CopyToFile(File, bytes_to_copy) )
+	if( File == NULL || !CopyToFile(File, bytes_to_copy) )
 	{
 		Msg(0, "Error writing to file '%s' - %s", (LPCSTR)FileName, strerror(errno));
 		throw NULL;
@@ -643,7 +643,7 @@ bool CStorage::Extract(GCString& DestDir, bool WithContainerContents)
 	GetStorage()->EnumElements(0, NULL, 0, &ppenum);
 	while ( S_OK == ppenum->Next(1, &stat, &uCount) )
 	{
-		StreamName.Format("%S", stat.pwcsName);
+		StreamName = NarrowName(stat.pwcsName);
 		FileName.Format("%s\\%s", (LPCSTR)DestDir, (LPCSTR)StreamName);
 
 		if( (stat.type & STGTY_STORAGE) != 0 )
@@ -834,7 +834,7 @@ void CStorage::StreamNames(CStringArray& Names)
 		if( stat.type == STGTY_STREAM )
 		{
 			GCString name;
-			name.Format("%S", stat.pwcsName);
+			name = NarrowName(stat.pwcsName);
 			Names.Add(name);
 		}
 		CoTaskMemFree(stat.pwcsName);
@@ -1285,6 +1285,35 @@ ULARGE_INTEGER GetStreamSize(IStream* pStream)
 	return stat.cbSize;
 }
 
+void ReadValue(IStream* pStream, void* Value, ULONG Size)
+{
+	memset(Value, 0, Size);
+	if( pStream == NULL )
+	{
+		Msg(0, "ERR: A stream named in its container is not there");
+		throw NULL;
+	}
+	pStream->Read(Value, Size, NULL);
+}
+
+DWORD RestOfStream(IStream* pStream)
+{
+	LARGE_INTEGER zero = {0, 0};
+	ULARGE_INTEGER pos;
+	pStream->Seek(zero, STREAM_SEEK_CUR, &pos);
+	ULARGE_INTEGER size = GetStreamSize(pStream);
+	return pos.QuadPart < size.QuadPart ? (DWORD)(size.QuadPart - pos.QuadPart) : 0;
+}
+
+void CheckCount(IStream* pStream, DWORD Count, DWORD ItemSize)
+{
+	if( Count > RestOfStream(pStream) / ItemSize )
+	{
+		Msg(0, "ERR: The stream is damaged: %u items are more than it can hold", (unsigned)Count);
+		throw NULL;
+	}
+}
+
 
 IStorage* OpenStorage(IStorage* pParentStorage, wchar_t* wStorName)
 {
@@ -1383,6 +1412,11 @@ bool CStorage::CopyStringToFile(GCString& Source, GCString& FileName)
 	//Открываем файл как двоичный. О формате конца строк нужно заботиться во 
 	//время формирования текста потока. А иначе потом сравнивать хреново.
 	FILE *File = fopen(FileName, "wb");
+	if( File == NULL )
+	{
+		Msg(0, "Error writing to file '%s' - %s", (LPCSTR)FileName, strerror(errno));
+		throw NULL;
+	}
 
 	fwrite((LPCSTR)String, 1, String.GetLength(), File);
 	fclose(File);

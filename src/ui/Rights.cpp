@@ -115,8 +115,8 @@ void CUserRightsProp::Read(CStorage& Storage)
 {
 	IStream* pStream = Storage.pStream;
 
-	pStream->Read(&Type, sizeof(Type), NULL);
-	pStream->Read(&Value, sizeof(Value), NULL);
+	ReadValue(pStream, &Type, sizeof(Type));
+	ReadValue(pStream, &Value, sizeof(Value));
 }
 
 ////////////////////////////////////////////////////////////////////
@@ -210,10 +210,11 @@ void CUserRightsBlock::Read(CStorage& Storage)
 {
 	IStream* pStream = Storage.pStream;
 	
-	pStream->Read(&Type, sizeof(Type), NULL);
-	pStream->Read(&MetadataID, sizeof(MetadataID), NULL);
-	pStream->Read(&nProps, sizeof(nProps), NULL);
+	ReadValue(pStream, &Type, sizeof(Type));
+	ReadValue(pStream, &MetadataID, sizeof(MetadataID));
+	ReadValue(pStream, &nProps, sizeof(nProps));
 
+	CheckCount(pStream, nProps, 8);
 	Props.SetSize(nProps);
 	for( int i = 0; i < nProps; i++ )
 	{
@@ -283,12 +284,13 @@ void CUserRights::Read(CStorage& Storage)
 {
 	IStream* pStream = Storage.pStream;
 	
-	pStream->Read(&ID, sizeof(ID), NULL);
+	ReadValue(pStream, &ID, sizeof(ID));
 	ReadSizedString(Description, pStream);
 	
-	pStream->Read(&nBlocks, sizeof(nBlocks), NULL);
+	ReadValue(pStream, &nBlocks, sizeof(nBlocks));
 
 	Msg(2, "   %i блоков", nBlocks);
+	CheckCount(pStream, nBlocks, 12);
 	Blocks.SetSize(nBlocks);
 	for( int i = 0; i < nBlocks; i++ )
 	{
@@ -348,7 +350,9 @@ void DecompileUserRights(GCString& Dir, CStorage& Storage)
 				}
 				catch(...)
 				{
+					//a half of the rights must not go into the dump
 					Msg(0, "ERR: Ошибка при чтении набора прав %s", (LPCSTR)RightsName);
+					throw;
 				}
 
 				Rights.WriteToFile(RtStorage, FileName);

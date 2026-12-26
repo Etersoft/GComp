@@ -71,10 +71,8 @@ public:
 	{
 		return Children.GetSize();
 	}
-	virtual CMMSObject* GetChild(int i)
-	{
-		return (CMMSObject*)(Children.GetAt(i));
-	}
+	//no such child (a part of the description is missing) - "throw NULL"
+	virtual CMMSObject* GetChild(int i);
 
 	//подсчёт общего числа потомков - нужен для выдачи информации о ходе процеса
 	virtual int CountObjects() {return GetNChildren();}

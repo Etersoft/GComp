@@ -26,6 +26,9 @@ void CreateDirectory(const GCString& DirName);
 void SetTargetDirectory(LPCSTR DirName);
 void CheckTargetName(LPCSTR FileName);
 
+//The name of an element of a storage in the code page of the system
+GCString NarrowName(const wchar_t* Name);
+
 CStringArray* SplitPath(const GCString& Path);
 
 void CopyFile(FILE* dest, FILE* src);

@@ -131,6 +131,12 @@ private:
 LPCSTR GetStgErrorString(HRESULT err);
 
 ULARGE_INTEGER GetStreamSize(IStream* pStream);
+//Past the end of the stream the value is zero
+void ReadValue(IStream* pStream, void* Value, ULONG Size);
+DWORD RestOfStream(IStream* pStream);
+//The number of items, each of ItemSize bytes at least: "throw NULL" when the
+//rest of the stream is too short for them
+void CheckCount(IStream* pStream, DWORD Count, DWORD ItemSize);
 
 IStorage* OpenStorage(IStorage* pParentStorage, wchar_t* wStorName);
 IStorage* OpenStorage(IStorage* pParentStorage, const GCString& StorName);

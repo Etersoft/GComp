@@ -404,6 +404,7 @@ extern int MMS_debug;
 void MakeCopyOfMMS(FILE* mmsFile)
 {
 	FILE *f = fopen("MMS.mdp", "wb");
+	if( f == NULL ) return;
 	char cwd[MAX_PATH];
 	_getcwd(cwd, sizeof(cwd));
 	Msg(0, "Создана копия потока MainMetadataStream в файле: %s\\MMS.mdp", cwd);

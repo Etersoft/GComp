@@ -104,8 +104,8 @@ char* RemoveLastDigits(LPSTR Str)
 	memcpy(NewStr, Str, len+1);
 
 	LPSTR pos;
-	pos = NewStr + len - 1;
-	while( isdigit(*(unsigned char*)pos) ) *pos-- = '\0';
+	pos = NewStr + len;
+	while( pos > NewStr && isdigit((unsigned char)pos[-1]) ) *--pos = '\0';
 	return NewStr;
 }
 
@@ -136,10 +136,8 @@ void CContainer::AddDir(LPSTR DirName)
 
 void CContainer::AddDir(const wchar_t* wDirName)
 {
-	char* DirName = new char[wcslen(wDirName)+1];
-	sprintf(DirName, "%S", wDirName);
-	AddDir(DirName);
-	delete[] DirName;
+	GCString DirName = NarrowName(wDirName);
+	AddDir((LPSTR)(LPCSTR)DirName);
 }
 
 void CContainer::AddFile(LPSTR FileName, CContainerType ContainerType)
@@ -164,10 +162,8 @@ void CContainer::AddFile(LPSTR FileName, CContainerType ContainerType)
 
 void CContainer::AddFile(const wchar_t* wFileName, CContainerType ContainerType)
 {
-	char* FileName = new char[wcslen(wFileName)+1];
-	sprintf(FileName, "%S", wFileName);
-	AddFile(FileName, ContainerType);
-	delete[] FileName;
+	GCString FileName = NarrowName(wFileName);
+	AddFile((LPSTR)(LPCSTR)FileName, ContainerType);
 }
 
 
@@ -204,11 +200,10 @@ GCString& CContainer::Create(CStorage& Storage, bool Recursive, CContainerType T
 	CStringArray Items;
 	CArray<int, int> Ranks;
 	int ItemStart;
-	char* ElemName;
 	IEnumSTATSTG *ppenum;
 	STATSTG stat;
 	ULONG uCount;
-	GCString StorageName;
+	GCString ElemName;
 
 	Content = "{\"Container.Contents\"";
 
@@ -216,16 +211,14 @@ GCString& CContainer::Create(CStorage& Storage, bool Recursive, CContainerType T
 	while ( S_OK == ppenum->Next(1, &stat, &uCount) )
 	{
 		ItemStart = Content.GetLength();
-		ElemName = new char[wcslen(stat.pwcsName)+1];
-		sprintf(ElemName, "%S", stat.pwcsName);
+		ElemName = NarrowName(stat.pwcsName);
 		if( (stat.type & STGTY_STORAGE ) != 0 )
 		{
-			StorageName.Format("%S", stat.pwcsName);
 			AddDir(stat.pwcsName);
 			Ranks.Add(ContentsRank(ElemName, true, Type));
 			if( Recursive )
 			{
-				if( Storage.Open(StorageName) )
+				if( Storage.Open(ElemName) )
 				{
 					CContainer SubContainer;
 					SubContainer.Create(Storage, Recursive);
@@ -238,7 +231,6 @@ GCString& CContainer::Create(CStorage& Storage, bool Recursive, CContainerType T
 			AddFile(stat.pwcsName, Type);
 			Ranks.Add(ContentsRank(ElemName, false, Type));
 		}
-		delete[] ElemName;
 		CoTaskMemFree(stat.pwcsName);
 		Items.Add(Content.Mid(ItemStart));
 		Content = Content.Left(ItemStart);

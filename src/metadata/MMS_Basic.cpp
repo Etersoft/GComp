@@ -11,6 +11,16 @@
 #include "Lexer.h"
 #include "Ordering.h"
 
+CMMSObject* CMMSObject::GetChild(int i)
+{
+	if( i < 0 || i >= Children.GetSize() )
+	{
+		Msg(0, "ERR: A part of the description of '%s' is missing", (LPCSTR)sID);
+		throw NULL;
+	}
+	return (CMMSObject*)(Children.GetAt(i));
+}
+
 
 ///////////////////////////////////////////////////////////////////////
 ///////////  class CMMSObject methods  ////////////////////////////////

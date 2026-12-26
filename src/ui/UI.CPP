@@ -66,7 +66,7 @@ DWORD CUICommands::Read(CStorage& Storage, GCString& UIName)
 	
 	InterfaceName = UIName;
 
-	pStream->Read(&ID, sizeof(ID), NULL);
+	ReadValue(pStream, &ID, sizeof(ID));
 	if( IsChild )
 	{
 		ReadSizedString(ParentInterface, pStream);
@@ -76,17 +76,26 @@ DWORD CUICommands::Read(CStorage& Storage, GCString& UIName)
 		ReadSizedString(Description, pStream);
 	}
 
-	pStream->Read(&NoOperMenuPresent, sizeof(NoOperMenuPresent), NULL);
-	pStream->Read(&IsDefault, sizeof(IsDefault), NULL);
+	ReadValue(pStream, &NoOperMenuPresent, sizeof(NoOperMenuPresent));
+	ReadValue(pStream, &IsDefault, sizeof(IsDefault));
 
 	if( IsChild )
 	{
 		ReadSizedString(Description, pStream);
 	}
 	
-	pStream->Read(&NCommands, sizeof(NCommands), NULL);
+	ReadValue(pStream, &NCommands, sizeof(NCommands));
 
-	Commands.SetSize(NCommands);
+	if( !IsChild )
+	{
+		CheckCount(pStream, NCommands, 10);
+		Commands.SetSize(NCommands);
+	}
+	else //there may be fewer of them than the number says, see below
+	{
+		DWORD most = RestOfStream(pStream) / 2 + 1;
+		Commands.SetSize(NCommands < most ? NCommands : most);
+	}
 	for( i = 0; i < NCommands; i++ )
 	{
 		CUICommand& cmd = Commands[i];
@@ -108,13 +117,13 @@ DWORD CUICommands::Read(CStorage& Storage, GCString& UIName)
 		}
 		else
 		{
-			pStream->Read(&cmd.ID, sizeof(cmd.ID), NULL);
+			ReadValue(pStream, &cmd.ID, sizeof(cmd.ID));
 			
 			ReadSizedString(cmd.Param1, pStream);
 			ReadSizedString(cmd.Hint, pStream);
 			
-			pStream->Read(&cmd.HotKeyModifier, sizeof(cmd.HotKeyModifier), NULL);
-			pStream->Read(&cmd.HotKey, sizeof(cmd.HotKey), NULL);
+			ReadValue(pStream, &cmd.HotKeyModifier, sizeof(cmd.HotKeyModifier));
+			ReadValue(pStream, &cmd.HotKey, sizeof(cmd.HotKey));
 
 			ReadSizedString(cmd.Command, pStream);
 			ReadSizedString(cmd.CmdParameter, pStream);
@@ -222,7 +231,7 @@ DWORD CUIMenu::Read(CStorage& Storage, CUIMenu* Parent)
 
 	IStream* pStream = Storage.pStream;
 
-	pStream->Read(&ID, sizeof(ID), NULL);
+	ReadValue(pStream, &ID, sizeof(ID));
 
 	switch( ID )
 	{
@@ -243,9 +252,15 @@ DWORD CUIMenu::Read(CStorage& Storage, CUIMenu* Parent)
 
 	if( Type == MainMenu || Type == MenuGroup )
 	{
-		pStream->Read(&NItems, sizeof(NItems), NULL);
+		ReadValue(pStream, &NItems, sizeof(NItems));
 		if( NItems > 0 )
 		{
+			CheckCount(pStream, NItems, 4);
+			if( Level > 1000 )
+			{
+				Msg(0, "ERR: The menu of the interface is damaged");
+				throw NULL;
+			}
 			Items.SetSize(NItems);
 			for( DWORD i = 0; i < NItems; i++ )
 			{
@@ -307,10 +322,10 @@ DWORD CUIPanel::Read(CStorage& Storage)
 {
 	IStream* pStream = Storage.pStream;
 	ReadSizedString(Caption, pStream);
-	pStream->Read(&NButtons, sizeof(NButtons), NULL);
-	pStream->Read(&Placement, sizeof(Placement), NULL);
-	pStream->Read(&IsVisible, sizeof(IsVisible), NULL);
-	pStream->Read(&OnNewLine, sizeof(OnNewLine), NULL);
+	ReadValue(pStream, &NButtons, sizeof(NButtons));
+	ReadValue(pStream, &Placement, sizeof(Placement));
+	ReadValue(pStream, &IsVisible, sizeof(IsVisible));
+	ReadValue(pStream, &OnNewLine, sizeof(OnNewLine));
 	return NButtons;
 }
 
@@ -366,34 +381,38 @@ bool CUIPanels::Read(CStorage& Storage)
 	IStream* pStream = Storage.pStream;
 	DWORD i;
 
-	pStream->Read(&ID, sizeof(ID), NULL);
-	pStream->Read(&NPanels, sizeof(NPanels), NULL);
+	ReadValue(pStream, &ID, sizeof(ID));
+	ReadValue(pStream, &NPanels, sizeof(NPanels));
 	
+	CheckCount(pStream, NPanels, 1);
 	Panels.SetSize(NPanels);
 	for( i = 0; i < NPanels; i++ )
 	{
 		NButtons += Panels[i].Read(Storage);
 	}
 
+	CheckCount(pStream, NButtons, 4);
 	AllButtons.SetSize(NButtons);
 	for( i = 0; i < NButtons; i++ )
 	{
-		pStream->Read(&AllButtons[i].ID, sizeof(AllButtons[i].ID), NULL);
+		ReadValue(pStream, &AllButtons[i].ID, sizeof(AllButtons[i].ID));
 	}
 
-	pStream->Read(&NTextButtons, sizeof(NTextButtons), NULL);
+	ReadValue(pStream, &NTextButtons, sizeof(NTextButtons));
+	CheckCount(pStream, NTextButtons, 5);
 	TextButtons.SetSize(NTextButtons);
 	for( i = 0; i < NTextButtons; i++ )
 	{
 		ReadSizedString(TextButtons[i].Caption, pStream);
-		pStream->Read(&TextButtons[i].ID, sizeof(TextButtons[i].ID), NULL);
+		ReadValue(pStream, &TextButtons[i].ID, sizeof(TextButtons[i].ID));
 	}
 
-	pStream->Read(&NPictureButtons, sizeof(NPictureButtons), NULL);
+	ReadValue(pStream, &NPictureButtons, sizeof(NPictureButtons));
+	CheckCount(pStream, NPictureButtons, 4);
 	PictureButtons.SetSize(NPictureButtons);
 	for( i = 0; i < NPictureButtons; i++ )
 	{
-		pStream->Read(&PictureButtons[i].ID, sizeof(PictureButtons[i].ID), NULL);
+		ReadValue(pStream, &PictureButtons[i].ID, sizeof(PictureButtons[i].ID));
 	}
 
 	LARGE_INTEGER SeekZero = {0, 0};

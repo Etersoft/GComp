@@ -17,10 +17,10 @@ DWORD ReadBMPSize(IStream* pStream)
 
 	seek_offset.LowPart = 10; //10 байт от начала картинки
 	pStream->Seek(seek_offset, STREAM_SEEK_CUR, NULL);
-	pStream->Read(&image_start, 4, NULL);
+	ReadValue(pStream, &image_start, 4);
 	seek_offset.LowPart = 20; //34 байт от начала картинки
 	pStream->Seek(seek_offset, STREAM_SEEK_CUR, NULL);
-	pStream->Read(&image_size, 4, NULL);
+	ReadValue(pStream, &image_size, 4);
 
 	//restore stream position
 	seek_offset.QuadPart = pos.QuadPart;

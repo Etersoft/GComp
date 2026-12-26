@@ -5,12 +5,14 @@
 #include "CommonFunctions.h"
 
 
+static char NoValue[] = "";
+
 CObjectOrdering::CObjectOrdering(int nValues)
 {
 	OrderFile = NULL;
 	this->nValues = nValues;
 	Values = new char*[nValues];
-	memset(Values, 0, nValues);
+	for( int i = 0; i < nValues; i++ ) Values[i] = NoValue;
 	nStringsAdded = 0;
 
 	while( nValues > 1 )
@@ -76,8 +78,9 @@ int CObjectOrdering::Add(LPCSTR ID, ...) // TODO move Translit here. if need
 
 bool CObjectOrdering::ReadString()
 {
-	memset(Values, 0, nValues);
-	if( NULL == fgets(ReadBuffer, sizeof(ReadBuffer), OrderFile) ) return false;
+	//in a line cut short the rest of the values are empty
+	for( int n = 0; n < nValues; n++ ) Values[n] = NoValue;
+	if( OrderFile == NULL || NULL == fgets(ReadBuffer, sizeof(ReadBuffer), OrderFile) ) return false;
 
 	char *ptr = ReadBuffer;
 	int i = 0;
@@ -102,7 +105,7 @@ bool CObjectOrdering::ReadString()
 
 char* CObjectOrdering::GetValue(int i)
 {
-	if( i >= nValues ) return NULL;
+	if( i >= nValues ) return NoValue;
 	return Values[i];
 }
 
